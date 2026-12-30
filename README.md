@@ -1,5 +1,7 @@
 # orberad-runner
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 Write one prompt per task into a file and run it. The runner starts the tasks as agents, a few at a time.
 A plugin of [Orberad](https://github.com/Vasissualiyp/orberad).
 
