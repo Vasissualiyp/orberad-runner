@@ -88,9 +88,19 @@ def _run(args: argparse.Namespace, out: TextIO, s: Settings) -> int:
     paths, clock = args.booted.paths, args.booted.clock
     limits = _service(args) is not None
     if args.dry_run:
+        held = driver.holds_now(
+            {t["spec"]["kind"] for t in loaded.tasks if t["status"] == "pending"},
+            service=_service(args),
+            hold_at=loaded.hold_at,
+            now=clock.now(),
+        )
+        tasks = [
+            {**t, "would_hold": (t["status"] == "pending" and held[t["spec"]["kind"]]) or ""}
+            for t in loaded.tasks
+        ]
         run = {
             "run_id": None, "file": file, "max_parallel": loaded.max_parallel,
-            "hold_at": loaded.hold_at, "tasks": loaded.tasks,
+            "hold_at": loaded.hold_at, "tasks": tasks,
         }  # fmt: skip
         if args.json:
             emit_json(out, {"run": _public(run), "warnings": loaded.warnings})
@@ -98,7 +108,7 @@ def _run(args: argparse.Namespace, out: TextIO, s: Settings) -> int:
         print(text.header(run, dry=True, limits=limits), file=out)
         for warning in loaded.warnings:
             print(f"warning: {clean(warning)}", file=out)
-        print("\n".join(text.dry_table(loaded.tasks, inventory.own())), file=out)
+        print("\n".join(text.dry_table(tasks, inventory.own())), file=out)
         return 0
     runs.prune(paths, clock.now(), s.keep_days)
     actor = rails.cli_actor()

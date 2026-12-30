@@ -81,6 +81,9 @@ def dry_table(tasks: list[dict[str, Any]], own_host: str) -> list[str]:
         if spec["worktree"] is not None:
             where += " (worktree)"
         said = note(t) if t["status"] == "error" else clean(shared.get(t["id"], ""))
+        if t.get("would_hold"):
+            waits = f"would be held: {clean(t['would_hold'])}"
+            said = f"{waits} · {said}" if said else waits
         host = clean(spec["host"] or own_host)
         rows.append((t["id"], clean(spec["kind"]), host, where, said))
     return table(rows)

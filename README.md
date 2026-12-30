@@ -82,7 +82,7 @@ Agents that a run started go on when the runner is switched off or removed. End 
 
    All keys of a task (harness, machine, model, worktree, group): [docs/task-files.md](docs/task-files.md).
 
-2. Look, then run:
+2. Look, then run. The dry run also says for each task whether its start would wait now, and why:
 
    ```
    orberad runner run tasks.toml --dry-run
@@ -107,6 +107,12 @@ the run from a background process and names its log. `stop` starts no further ta
 left alone. That means that they go on: the runner still follows them, and one that hits a usage limit is still told to
 `continue` when the limit has ended. To end an agent, use `orberad kill`. `status`, `stop` and `--dry-run` work
 while the runner is off.
+
+A new start waits (`held`) in these cases, the first that applies: the limits plugin reports a window of the harness
+as used up; its 5-hour window is at `hold_at` or above; its week, or any other window the plugin names (a month, say),
+is at 98 % or above; an agent of that harness is limited. A window or a limit whose reset has passed holds nothing,
+nor do old numbers of a window without a reset. `--dry-run` says `would be held:` and the reason on such a task
+(`would_hold` with `--json`). It does not check the caps of the settings.
 
 A task is `pending`, `starting`, `held`, `running`, `limited`, `blocked`, `done`, `error` or `stopped`. An agent that
 has ended its turn but still has background work counts as running. Exit codes are those of `orberad`: 2 bad file or

@@ -90,17 +90,28 @@ def _found(paths: Paths, run: dict, records: dict[str, dict]) -> tuple[dict, dic
     return found, misplaced
 
 
+def _reasons(
+    kinds: set[str], seen: dict, *, service: Any | None, hold_at: float, now: float
+) -> dict[str, str | None]:
+    """kind -> why its starts wait now; records of a stale host do not count."""
+    live = [r for r in seen["records"].values() if r["host"] not in seen["stale_hosts"]]
+    return {
+        kind: holds.hold_reason(kind, service=service, records=live, hold_at=hold_at, now=now)
+        for kind in kinds
+    }
+
+
+def holds_now(
+    kinds: set[str], *, service: Any | None, hold_at: float, now: float
+) -> dict[str, str | None]:
+    return _reasons(kinds, _fleet(now), service=service, hold_at=hold_at, now=now)
+
+
 def view(paths: Paths, run: dict, *, service: Any | None, now: float, s: Settings) -> dict:
     seen = _fleet(now)
     records = seen["records"]
-    live = [r for r in records.values() if r["host"] not in seen["stale_hosts"]]
     waiting = {t["spec"]["kind"] for t in run["tasks"] if t["status"] in ("pending", "held")}
-    reasons = {
-        kind: holds.hold_reason(
-            kind, service=service, records=live, hold_at=run["hold_at"], now=now
-        )
-        for kind in waiting
-    }
+    reasons = _reasons(waiting, seen, service=service, hold_at=run["hold_at"], now=now)
     due = {
         t["ref"]: holds.continue_due(
             records[t["ref"]], service=service, now=now, continue_after_s=s.continue_after_s

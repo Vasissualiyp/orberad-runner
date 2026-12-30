@@ -11,7 +11,7 @@ from orberad.cli import main
 from orberad.kernel.types import Actor
 from orberad.testing import plugins
 
-from conftest import TREE
+from conftest import TREE, FakeLimits
 from orberad_runner import cli, driver, runs
 
 
@@ -182,3 +182,47 @@ def test_stop_says_that_a_limited_agent_goes_on(home, world, clock, make_run, ti
         f"run {run['run_id']} stopped: 0 tasks will not start; 1 running agent is left alone",
         "an agent that hits a usage limit is still told to continue after it",
     ]
+
+
+def test_dry_run_says_which_tasks_would_be_held(home, project, tmp_path, world, monkeypatch):
+    file = tmp_path / "held.toml"
+    file.write_text(
+        f'[[task]]\nid = "one"\nprompt = "count"\ncwd = "{project}"\n'
+        f'[[task]]\nid = "two"\nprompt = "count"\ncwd = "{project}"\nkind = "codex"\n'
+    )
+    booted = home()
+    limits = FakeLimits({"codex": [("month", 99.0, None)]})
+    monkeypatch.setattr(cli, "_service", lambda args: limits)
+    status, out, err = orberad(booted, "run", str(file), "--dry-run")
+    assert (status, err) == (0, "")
+    one, two = out.splitlines()[-2:]
+    assert "held" not in one and "  would be held: codex month 99% · " in two
+    status, out, _ = orberad(booted, "run", str(file), "--dry-run", "--json")
+    held = [(t["id"], t["would_hold"]) for t in json.loads(out)["run"]["tasks"]]
+    assert held == [("one", ""), ("two", "codex month 99%")]
+    assert world.specs == [] and orberad(booted, "status")[1] == "no runs\n"
+
+
+@pytest.mark.parametrize(
+    "windows",
+    [
+        [("five_hour", 91.0, None)],
+        [("five_hour", 91.0, 1.0)],
+        [("seven_day", 98.0, 2_000_000_900.0)],
+        [("month", "99", None)],
+        [("month", "many", None), ("other", 100, None)],
+        [("month", 97.9, None)],
+    ],
+)
+def test_the_dry_run_says_what_the_first_tick_does(
+    home, paths, world, make_run, ticker, tmp_path, monkeypatch, windows
+):
+    limits = FakeLimits({"claude": windows})
+    monkeypatch.setattr(cli, "_service", lambda args: limits)
+    run = make_run({"id": "one"})
+    file = str(tmp_path / "tasks.toml")
+    out = orberad(home(), "run", file, "--dry-run", "--json")[1]
+    [said] = json.loads(out)["run"]["tasks"]
+    [done] = ticker(run["run_id"], service=limits)[0]["tasks"]
+    assert (done["status"] == "held") is bool(said["would_hold"])
+    assert said["would_hold"] == done["reason"]
