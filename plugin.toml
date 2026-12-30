@@ -21,7 +21,7 @@ services = []
 [uses]
 network = ["your other machines over the base's own ssh transport, when a task names a host"]
 files = ["reads the task file you name", "writes its state and logs under <state>/plugins/runner/"]
-programs = ["actl itself, for a run in the background", "git, through the base, only for tasks with a worktree"]
+programs = ["orberad itself, for a run in the background", "git, through the base, only for tasks with a worktree"]
 
 [entry]
-python = "actl_runner:contributor"
+python = "orberad_runner:contributor"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from actl_runner import text
+from orberad_runner import text
 
 AT = 2_000_000_000.0  # 2033-05-18 03:33:20 UTC
 

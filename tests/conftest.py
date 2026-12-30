@@ -7,14 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core.agents import records
+from orberad.agents import records
 
 import homeguard  # noqa: F401 - before anything of the plugin: from here on no home is the real one
-from actl_runner import driver, runs, starts, taskfile
-from actl_runner.settings import FILE_ONLY, Settings
 from fleetworld import FakeWorld
+from orberad_runner import driver, runs, starts, taskfile
+from orberad_runner.settings import FILE_ONLY, Settings
 
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 
 TREE = Path(__file__).resolve().parent.parent
 
@@ -27,7 +27,7 @@ def _own_records(monkeypatch):
 
 @pytest.fixture
 def paths():
-    from agentctl_core.kernel.paths import Paths
+    from orberad.kernel.paths import Paths
 
     found = Paths.from_env()
     found.ensure()
@@ -36,7 +36,7 @@ def paths():
 
 @pytest.fixture
 def clock():
-    from agentctl_core.kernel.clock import FakeClock
+    from orberad.kernel.clock import FakeClock
 
     return FakeClock(2_000_000_000.0)
 

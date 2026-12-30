@@ -6,8 +6,8 @@ import itertools
 from dataclasses import replace
 from types import SimpleNamespace
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.model.types import Agent, Limit
+from orberad.kernel.clock import iso
+from orberad.model.types import Agent, Limit
 
 
 class FakeWorld:

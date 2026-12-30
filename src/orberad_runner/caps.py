@@ -7,11 +7,11 @@ from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from typing import Any
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
 
-from actl_runner import plan, runs
-from actl_runner.settings import Settings
+from orberad_runner import plan, runs
+from orberad_runner.settings import Settings
 
 WINDOW_S = 3600.0
 

@@ -3,9 +3,9 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "actl-runner"
+name = "orberad-runner"
 dynamic = ["version"]
-description = "The Runner plugin of agentctl-core."
+description = "The Runner plugin of orberad."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
@@ -16,10 +16,10 @@ dependencies = []
 dev = ["pytest>=8", "pytest-timeout>=2.3", "playwright==1.64.0", "ruff==0.17.4"]
 
 [tool.hatch.version]
-path = "src/actl_runner/__init__.py"
+path = "src/orberad_runner/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/actl_runner"]
+packages = ["src/orberad_runner"]
 
 [tool.ruff]
 line-length = 100

@@ -7,7 +7,7 @@ import time
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from agentctl_core.kernel.clock import parse
+from orberad.kernel.clock import parse
 
 WEEK_HOLD = 98.0
 QUIET_S = 600.0  # unknown reset, and the limits plugin holds nothing: continue after this long
@@ -17,7 +17,7 @@ def _ask(service: Any, name: str, *args: Any) -> Any:
     try:
         return getattr(service, name)(*args)
     except Exception:  # another plugin's code: its failure must not stop the run
-        logging.getLogger("actl.runner").warning("limits.windows %s failed", name, exc_info=True)
+        logging.getLogger("orberad.runner").warning("limits.windows %s failed", name, exc_info=True)
         return None
 
 

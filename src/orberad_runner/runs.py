@@ -12,12 +12,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore, ensure_dir
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore, ensure_dir
 
-from actl_runner import plan
-from actl_runner.taskfile import Loaded
+from orberad_runner import plan
+from orberad_runner.taskfile import Loaded
 
 RUN_ID = re.compile(r"\d{8}-\d{4}-[0-9a-f]{4}")
 MAX_UNFINISHED = 10

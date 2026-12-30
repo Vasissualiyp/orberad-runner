@@ -7,10 +7,10 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
-from agentctl_core.testing import browser, web
+from orberad.testing import browser, web
 from playwright.sync_api import expect
 
-from realserver import SHOTS, actl_json, make_home, repository, task_file
+from realserver import SHOTS, make_home, orberad_json, repository, task_file
 
 pytestmark = [pytest.mark.e2e, pytest.mark.timeout(600)]
 
@@ -52,11 +52,11 @@ def test_the_settings_and_the_note(env, tmp_path, size, theme):
         part.scroll_into_view_if_needed()
         shot(page, f"settings-{size}-{theme}")
 
-        run_id = actl_json(env, "runner", "run", str(file), "--detach")["run_id"]
+        run_id = orberad_json(env, "runner", "run", str(file), "--detach")["run_id"]
         expect(page.get_by_text(NOTE)).to_be_visible(timeout=SLOW)
         shot(page, f"note-{size}-{theme}")
         assert "onerror" not in page.locator("body").inner_text()  # a note holds no text of a task
-        ref = actl_json(env, "runner", "status", run_id)["run"]["tasks"][1]["ref"]
+        ref = orberad_json(env, "runner", "status", run_id)["run"]["tasks"][1]["ref"]
         page.goto(f"{server.url.rstrip('/')}/app/agents/{ref}")
         expect(page.get_by_text("window.owned").first).to_be_visible(timeout=SLOW)  # as text
         assert page.evaluate("() => window.owned") is None

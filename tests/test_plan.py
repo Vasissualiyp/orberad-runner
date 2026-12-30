@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from actl_runner import plan
+from orberad_runner import plan
 
 T0 = 5_400_000.0
 

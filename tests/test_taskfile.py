@@ -3,11 +3,11 @@ from __future__ import annotations
 import os
 
 import pytest
-from agentctl_core.kernel.errors import Refused
+from orberad.kernel.errors import Refused
 
-from actl_runner import taskfile
-from actl_runner.settings import Settings
 from conftest import toml
+from orberad_runner import taskfile
+from orberad_runner.settings import Settings
 
 
 def load(tmp_path, text, settings=None, which=lambda name: "/usr/bin/git"):

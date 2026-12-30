@@ -10,8 +10,8 @@ import sys
 import time
 from pathlib import Path
 
-from agentctl_core.testing import plugins
-from agentctl_core.testing.web import PERSON
+from orberad.testing import plugins
+from orberad.testing.web import PERSON
 
 TREE = Path(__file__).resolve().parent.parent
 SHOTS = TREE / "test-results" / "shots"
@@ -26,16 +26,16 @@ WAIT_S = 120.0
 
 
 def make_home(home: Path, runner: str = "enabled = true\ntick_s = 5") -> dict[str, str]:
-    """The environment of processes whose ACTL_HOME has the plugin, without PYTHONPATH."""
+    """The environment of processes whose ORBERAD_HOME has the plugin, without PYTHONPATH."""
     plugins.home_with(TREE, home)
     config = home / "config" / "config.d" / "20-runner.toml"
     config.write_text(f"{CONFIG}\n[plugins.runner]\n{runner}\n")
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    return {**env, "ACTL_HOME": str(home)}
+    return {**env, "ORBERAD_HOME": str(home)}
 
 
-def actl(env: dict[str, str], *args: str, code: int = 0) -> str:
-    """An `actl` command as a person types it."""
+def orberad(env: dict[str, str], *args: str, code: int = 0) -> str:
+    """An `orberad` command as a person types it."""
     done = subprocess.run(
         [sys.executable, "-P", "-c", PERSON, *args],
         env=env,
@@ -49,8 +49,8 @@ def actl(env: dict[str, str], *args: str, code: int = 0) -> str:
     return done.stdout if code == 0 else done.stderr
 
 
-def actl_json(env: dict[str, str], *args: str) -> dict:
-    return json.loads(actl(env, *args, "--json"))
+def orberad_json(env: dict[str, str], *args: str) -> dict:
+    return json.loads(orberad(env, *args, "--json"))
 
 
 def task_file(folder: Path, cwd: Path, *prompts: str, top: str = "", name: str = "jobs") -> Path:
@@ -109,11 +109,11 @@ def end_driver(run_id: str) -> None:
 
 
 def statuses(env: dict[str, str], run_id: str) -> list[str]:
-    return [t["status"] for t in actl_json(env, "runner", "status", run_id)["run"]["tasks"]]
+    return [t["status"] for t in orberad_json(env, "runner", "status", run_id)["run"]["tasks"]]
 
 
 def journal(env: dict[str, str], name: str) -> list[dict]:
     found = []
-    for file in sorted((Path(env["ACTL_HOME"]) / "state" / "journal").glob("*.jsonl")):
+    for file in sorted((Path(env["ORBERAD_HOME"]) / "state" / "journal").glob("*.jsonl")):
         found += [json.loads(line) for line in file.read_text().splitlines()]
     return [line for line in found if line["name"] == name]

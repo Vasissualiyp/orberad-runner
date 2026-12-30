@@ -6,11 +6,11 @@ from __future__ import annotations
 import time
 
 import pytest
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins, twohosts
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins, twohosts
 
-from actl_runner import runs
-from realserver import TREE, actl, actl_json, end_driver, repository, until
+from orberad_runner import runs
+from realserver import TREE, end_driver, orberad, orberad_json, repository, until
 
 pytestmark = pytest.mark.timeout(600)
 
@@ -18,7 +18,7 @@ pytestmark = pytest.mark.timeout(600)
 @pytest.fixture
 def pair(tmp_path, real_tmux_bin, isolated):
     made = twohosts.make(tmp_path / "pair")
-    home = plugins.home_with(TREE, made.homes["box1"] / "actl")
+    home = plugins.home_with(TREE, made.homes["box1"] / "orberad")
     file = home / "config" / "config.d" / "20-runner.toml"
     file.write_text("[plugins.runner]\nenabled = true\ntick_s = 5\nmax_parallel = 4\n")
     yield made
@@ -47,10 +47,10 @@ def test_tasks_on_another_machine(pair, tmp_path):
         {"id": "linked", "prompt": "/slow 30", "cwd": str(link)},
     )
     pair.set_down("box2", True)
-    run_id = actl_json(env, "runner", "run", file, "--detach")["run_id"]
+    run_id = orberad_json(env, "runner", "run", file, "--detach")["run_id"]
 
     def tasks():
-        return actl_json(env, "runner", "status", run_id)["run"]["tasks"]
+        return orberad_json(env, "runner", "status", run_id)["run"]["tasks"]
 
     until(lambda: tasks()[0]["reason"] == "box2 is down", what="the machine to be missed")
     pair.set_down("box2", False)
@@ -65,9 +65,9 @@ def test_tasks_on_another_machine(pair, tmp_path):
         return run
 
     runs.store(Paths.from_env(env), run_id).update(lose)
-    out = actl(env, "runner", "resume", run_id)
+    out = orberad(env, "runner", "resume", run_id)
     assert out.splitlines()[-1].endswith("finished: 2 done, 1 error"), out
     tree, plain, linked = tasks()
     assert [tree["ref"], plain["ref"]] == genuine[:2]
     assert linked["error"].startswith(f"{genuine[2]} was started for this task")
-    assert len(actl_json(pair.env["box2"], "ls", "--all")["cards"]) == 3
+    assert len(orberad_json(pair.env["box2"], "ls", "--all")["cards"]) == 3

@@ -1,4 +1,4 @@
-"""The plugin on a real core: a real tmux, core's stand-in harness, and `actl` as processes."""
+"""The plugin on a real core: a real tmux, core's stand-in harness, and `orberad` as processes."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import json
 import re
 
 import pytest
-from agentctl_core.testing import plugins
+from orberad.testing import plugins
 
-from actl_runner import runs
+from orberad_runner import runs
 from realserver import (
     TREE,
-    actl,
-    actl_json,
     journal,
     make_home,
+    orberad,
+    orberad_json,
     repository,
     statuses,
     task_file,
@@ -34,28 +34,28 @@ def test_the_plugin_passes_cores_check():
 
 
 def test_a_task_file_from_dry_run_to_the_journal(env, tmp_path):
-    boot = actl_json(env, "doctor")["boot"]
+    boot = orberad_json(env, "doctor")["boot"]
     assert [e["status"] for e in boot if e["owner"] == "runner"] == ["ok"]
     repo = repository(tmp_path)
     file = task_file(tmp_path, repo, "count the lines", "list the files", "read the notes")
     file.write_text(file.read_text() + "worktree = true\n")
 
-    preview = actl_json(env, "runner", "run", str(file), "--dry-run")
+    preview = orberad_json(env, "runner", "run", str(file), "--dry-run")
     assert preview["run"]["run_id"] is None
     assert [t["status"] for t in preview["run"]["tasks"]] == ["pending"] * 3
-    text = actl(env, "runner", "run", str(file), "--dry-run")
+    text = orberad(env, "runner", "run", str(file), "--dry-run")
     assert "needs the limits plugin" in text
 
-    run = actl_json(env, "runner", "run", str(file))
+    run = orberad_json(env, "runner", "run", str(file))
     assert [t["status"] for t in run["tasks"]] == ["done"] * 3, run
-    agents = {a["ref"]: a for a in actl_json(env, "ls", "--all")["cards"]}
+    agents = {a["ref"]: a for a in orberad_json(env, "ls", "--all")["cards"]}
     assert len(agents) == 3
     for task in run["tasks"]:
         card = agents[task["ref"]]
         assert card["origin"] == "runner" and card["refs"]["runner_task"] == task["id"]
     assert re.search(r"-wt-[^/]+$", agents[run["tasks"][2]["ref"]]["cwd"])
 
-    listed = actl_json(env, "runner", "status")["runs"]
+    listed = orberad_json(env, "runner", "status")["runs"]
     assert [(r["run_id"], r["state"]) for r in listed] == [(run["run_id"], "finished")]
     assert len(journal(env, "runner.finished")) == 1
     (note,) = journal(env, "notify.request")
@@ -65,7 +65,7 @@ def test_a_task_file_from_dry_run_to_the_journal(env, tmp_path):
 def test_no_more_than_max_parallel_at_once(env, tmp_path):
     repo = repository(tmp_path)
     file = task_file(tmp_path, repo, "/slow 2", "/slow 2", "/slow 2")
-    out = actl(env, "runner", "run", str(file))
+    out = orberad(env, "runner", "run", str(file))
     at_once, most = set(), 0
     for line in out.splitlines()[1:-1]:
         _, name, status = line.split()[:3]
@@ -77,20 +77,20 @@ def test_no_more_than_max_parallel_at_once(env, tmp_path):
 def test_detached_and_busy(env, tmp_path, monkeypatch):
     repo = repository(tmp_path)
     file = task_file(tmp_path, repo, "count", "list")
-    started = actl_json(env, "runner", "run", str(file), "--detach")
+    started = orberad_json(env, "runner", "run", str(file), "--detach")
     run_id = started["run_id"]
     until(
-        lambda: actl_json(env, "runner", "status", run_id)["state"] == "finished",
+        lambda: orberad_json(env, "runner", "status", run_id)["state"] == "finished",
         what="the background run",
     )
     assert statuses(env, run_id) == ["done", "done"]
     with open(started["log"]) as log:
         assert "finished: 2 done" in log.read()
 
-    from agentctl_core.kernel.paths import Paths
+    from orberad.kernel.paths import Paths
 
     with runs.driving(Paths.from_env(), run_id):
-        error = json.loads(actl(env, "runner", "resume", run_id, "--json", code=3))
+        error = json.loads(orberad(env, "runner", "resume", run_id, "--json", code=3))
     assert error["code"] == "busy"
 
 
@@ -98,5 +98,5 @@ def test_without_the_plugin_there_is_no_command(tmp_path, isolated):
     env = make_home(isolated)
     (isolated / "config" / "config.d" / "10-plugins.toml").unlink()
     (isolated / "config" / "config.d" / "20-runner.toml").unlink()
-    assert "runner" in actl(env, "runner", "status", code=2)
-    actl(env, "--version")
+    assert "runner" in orberad(env, "runner", "status", code=2)
+    orberad(env, "--version")

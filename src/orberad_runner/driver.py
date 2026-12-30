@@ -16,17 +16,17 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
-from agentctl_core.hosts import fleet, inventory
-from agentctl_core.kernel import selfcmd
-from agentctl_core.kernel.clock import Clock, iso
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.model import ids
+from orberad.hosts import fleet, inventory
+from orberad.kernel import selfcmd
+from orberad.kernel.clock import Clock, iso
+from orberad.kernel.errors import Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.model import ids
 
-from actl_runner import caps, holds, plan, runs, settings, starts, text
-from actl_runner.settings import Settings
+from orberad_runner import caps, holds, plan, runs, settings, starts, text
+from orberad_runner.settings import Settings
 
 CONTINUES_AN_HOUR = 6
 # the server does not yet deliver a note that is journaled right after its start
@@ -332,10 +332,10 @@ def drive(
 
 def detach(paths: Paths, run_id: str) -> Path:
     """Drive the run in a process of its own that outlives this one; returns its log."""
-    if not (os.environ.get("HOME") or os.environ.get("ACTL_HOME")):
+    if not (os.environ.get("HOME") or os.environ.get("ORBERAD_HOME")):
         raise Refused("unsupported", "without HOME the runner cannot run in the background")
     log = runs.log_path(paths, run_id)
-    argv = selfcmd.actl_argv("runner", "resume", run_id)
+    argv = selfcmd.orberad_argv("runner", "resume", run_id)
     argv.insert(1, "-s")
     fd = os.open(log, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_CLOEXEC, 0o600)
     try:
@@ -377,13 +377,13 @@ def adopt_once(booted: Any, s: Settings, stop: threading.Event) -> None:
                 if listening:
                     notify(paths, seen, clock=clock)
             except Exception:  # one broken run must not stop the others
-                logging.getLogger("actl.runner").exception("run %s", run["run_id"])
+                logging.getLogger("orberad.runner").exception("run %s", run["run_id"])
     runs.prune(paths, clock.now(), s.keep_days)
 
 
 def adopt(stop: threading.Event) -> None:
     """The worker `runner.adopt` of the web server."""
-    from actl_runner import contributor
+    from orberad_runner import contributor
 
     if contributor.booted is not None:
         adopt_once(contributor.booted, contributor.settings(contributor.booted), stop)

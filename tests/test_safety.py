@@ -7,7 +7,7 @@ import ast
 
 from conftest import TREE
 
-SOURCES = sorted((TREE / "src" / "actl_runner").glob("*.py"))
+SOURCES = sorted((TREE / "src" / "orberad_runner").glob("*.py"))
 NEVER_CALLED = {"answer", "kill", "delete", "revive", "expanduser", "home", "peek"}
 
 

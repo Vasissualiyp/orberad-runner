@@ -1,4 +1,4 @@
-"""`actl runner`: run, resume, status, stop."""
+"""`orberad runner`: run, resume, status, stop."""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ import os
 from pathlib import Path
 from typing import Any, TextIO
 
-from agentctl_core.agents import rails
-from agentctl_core.cli.output import clean, emit_json
-from agentctl_core.hosts import inventory
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import StartSpec
+from orberad.agents import rails
+from orberad.cli.output import clean, emit_json
+from orberad.hosts import inventory
+from orberad.kernel.errors import Refused
+from orberad.model.types import StartSpec
 
-from actl_runner import caps, contributor, driver, plan, runs, taskfile, text
-from actl_runner.settings import Settings
+from orberad_runner import caps, contributor, driver, plan, runs, taskfile, text
+from orberad_runner.settings import Settings
 
 OFF = "the runner is off: set enabled = true under [plugins.runner] in config.toml"
 
@@ -152,7 +152,7 @@ def _drive(args: argparse.Namespace, out: TextIO, s: Settings, run_id: str, *, f
         )
     except KeyboardInterrupt:
         if not args.json:
-            print(f"interrupted; resume with: actl runner resume {run_id}", file=out, flush=True)
+            print(f"interrupted; resume with: orberad runner resume {run_id}", file=out, flush=True)
         return 130
     if args.json:
         emit_json(out, _public(run))

@@ -6,18 +6,18 @@ from __future__ import annotations
 import time
 
 import pytest
-from agentctl_core import agents
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing import web
+from orberad import agents
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor, StartSpec
+from orberad.testing import web
 
-from actl_runner import runs, taskfile
-from actl_runner.settings import Settings
+from orberad_runner import runs, taskfile
+from orberad_runner.settings import Settings
 from realserver import (
-    actl_json,
     end_driver,
     journal,
     make_home,
+    orberad_json,
     repository,
     statuses,
     task_file,
@@ -34,25 +34,25 @@ def env(tmp_path, real_tmux_bin, isolated):
 
 
 def cards(env):
-    return actl_json(env, "ls", "--all")["cards"]
+    return orberad_json(env, "ls", "--all")["cards"]
 
 
 def state(env, run_id):
-    return actl_json(env, "runner", "status", run_id)["state"]
+    return orberad_json(env, "runner", "status", run_id)["state"]
 
 
 def test_the_server_finishes_a_run_whose_driver_was_killed(env, tmp_path):
     repo = repository(tmp_path)
     first = task_file(tmp_path, repo, "/slow 25", "/slow 25", name="first")
-    run_id = actl_json(env, "runner", "run", str(first), "--detach")["run_id"]
+    run_id = orberad_json(env, "runner", "run", str(first), "--detach")["run_id"]
     until(lambda: statuses(env, run_id) == ["running"] * 2, what="both agents to run")
     end_driver(run_id)
     assert state(env, run_id) == "waiting"
 
     second = task_file(tmp_path, repo, "count", name="second")
-    other = actl_json(env, "runner", "run", str(second), "--detach")["run_id"]
+    other = orberad_json(env, "runner", "run", str(second), "--detach")["run_id"]
     until(lambda: statuses(env, other) == ["held"], what="the second run to wait")
-    held = actl_json(env, "runner", "status", other)["run"]["tasks"][0]
+    held = orberad_json(env, "runner", "status", other)["run"]["tasks"][0]
     assert held["reason"] == "cap: 2 agents running" and len(cards(env)) == 2
 
     with web.ServerProcess(env=env) as server:
@@ -95,7 +95,7 @@ def test_a_forged_record_is_not_taken_over(env, tmp_path):
     with web.ServerProcess(env=env) as server:
         until(lambda: state(env, run_id) == "finished", what="the run")
         assert "Traceback" not in server.stderr, server.stderr
-    (task,) = actl_json(env, "runner", "status", run_id)["run"]["tasks"]
+    (task,) = orberad_json(env, "runner", "status", run_id)["run"]["tasks"]
     assert task["status"] == "done" and task["ref"] != f"{forged.host}/{forged.key}"
     assert len(cards(env)) == 2
 

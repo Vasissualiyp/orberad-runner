@@ -3,9 +3,9 @@ from __future__ import annotations
 import re
 
 import pytest
-from agentctl_core.kernel.errors import NotFound, Refused
+from orberad.kernel.errors import NotFound, Refused
 
-from actl_runner import runs
+from orberad_runner import runs
 
 NOW = 2_000_000_100.0
 

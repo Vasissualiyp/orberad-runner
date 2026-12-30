@@ -8,14 +8,14 @@ from collections.abc import Mapping
 from pathlib import PurePosixPath
 from typing import Any
 
-from agentctl_core import groups
-from agentctl_core.hosts import route
-from agentctl_core.kernel.errors import ActlError, RateLimited, Refused
-from agentctl_core.model import ids
-from agentctl_core.model.types import Actor, StartSpec
+from orberad import groups
+from orberad.hosts import route
+from orberad.kernel.errors import OrberadError, RateLimited, Refused
+from orberad.model import ids
+from orberad.model.types import Actor, StartSpec
 
-from actl_runner import plan
-from actl_runner.settings import Settings
+from orberad_runner import plan
+from orberad_runner.settings import Settings
 
 SURFACE = "plugin:runner"
 MAX_TOKENS = 8  # tokens of earlier tries that a record may still carry
@@ -107,10 +107,10 @@ def start(run: Mapping[str, Any], task: Mapping[str, Any], now: float, s: Settin
             unmade = error.extra.get("status") not in PERHAPS_MADE
             return {**down(task, task["spec"]["host"], now, s), "unmade": unmade}
         return {"status": "error", "error": str(error)[:500]}
-    except ActlError as error:
+    except OrberadError as error:
         return {"status": "error", "error": str(error)[:500]}
     except Exception as error:  # a task that breaks a start must not stop the others
-        logging.getLogger("actl.runner").exception("start of %s failed", task["id"])
+        logging.getLogger("orberad.runner").exception("start of %s failed", task["id"])
         return {"status": "error", "error": f"the start failed: {type(error).__name__}"}
     agent = result.agent
     reason = ""
@@ -146,6 +146,6 @@ def send_continue(run: Mapping[str, Any], ref: str, since: str, reset_known: boo
             route.continue_one(ref, actor=actor(run))
         else:
             route.send(ref, "continue", actor=actor(run), expect_since=since)
-    except ActlError as error:
+    except OrberadError as error:
         return f"continue: {error}"[:200]
     return ""

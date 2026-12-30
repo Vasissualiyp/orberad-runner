@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.kernel.clock import iso
+from orberad.kernel.clock import iso
 
-from actl_runner import holds
 from conftest import FakeLimits
+from orberad_runner import holds
 
 NOW = 2_000_000_000.0
 SOON = NOW + 4000

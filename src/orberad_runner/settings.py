@@ -8,9 +8,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields, replace
 from typing import Any
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.errors import ConfigError
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel import config
+from orberad.kernel.errors import ConfigError
+from orberad.kernel.paths import Paths
 
 # read from the config files alone: they decide whether and how many agents are started
 FILE_ONLY = ("enabled", "max_running", "starts_per_hour")
@@ -78,7 +78,7 @@ def in_force(paths: Paths, s: Settings) -> Settings:
 def _warn(name: str, text: str) -> None:
     if name not in _warned:
         _warned.add(name)
-        logging.getLogger("actl.runner").warning("%s", text)
+        logging.getLogger("orberad.runner").warning("%s", text)
 
 
 def _rule(name: str, title: str) -> dict[str, Any]:
