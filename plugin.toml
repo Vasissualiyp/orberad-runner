@@ -1,0 +1,27 @@
+manifest = 1
+id = "runner"
+name = "Runner"
+version = "0.1.0"
+description = "Runs the tasks of a file as agents, a few at a time, and holds while a usage limit is reached."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+
+[optional]
+limits = ">=0.1,<1"
+
+[python]
+dependencies = []
+
+[system]
+commands = [{ name = "git", reason = "core makes a worktree per task when the task file asks for one", optional = true }]
+services = []
+
+[uses]
+network = ["your other machines over the base's own ssh transport, when a task names a host"]
+files = ["reads the task file you name", "writes its state and logs under <state>/plugins/runner/"]
+programs = ["actl itself, for a run in the background", "git, through the base, only for tasks with a worktree"]
+
+[entry]
+python = "actl_runner:contributor"
